@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Jogo da farmácia — Luminárias/MG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      /* Tema padrão / Farmasul: verde */
+      :root{
+        --bg:#eef7f2; --bg2:#dff0fb; --surface:#ffffff; --surface2:#f0faf5;
+        --ink:#12312b; --muted:#52706a; --line:#d7e9df;
+        --accent:#0b9b6e; --accent-dark:#067a55; --accent2:#1479c9;
+        --hero-grad:linear-gradient(128deg,#07a06d 0%,#0b8f7d 46%,#1479c9 100%);
+        --btn-grad:linear-gradient(120deg,#0b9b6e,#1479c9);
+        --card-back-grad:linear-gradient(150deg,#0aa873,#1479c9);
+        --yellow:#ffb703; --shadow:0 14px 34px rgba(10,80,60,.14);
+        --good:#0b9b6e; --good-bg:#e7f8f0; --bad:#d63a22; --bad-bg:#fdecea;
+      }
+      /* São Lucas: azul */
+      body[data-theme="sao-lucas"]{
+        --bg:#eaf2fd; --bg2:#d7e7fd; --surface:#ffffff; --surface2:#eef5ff;
+        --ink:#102a4c; --muted:#4d6a8f; --line:#c9dcf5;
+        --accent:#1479c9; --accent-dark:#0d5fa3; --accent2:#4f46e5;
+        --hero-grad:linear-gradient(128deg,#0d6fc4 0%,#2563eb 52%,#4f46e5 100%);
+        --btn-grad:linear-gradient(120deg,#1479c9,#4f46e5);
+        --card-back-grad:linear-gradient(150deg,#1479c9,#4f46e5);
+        --shadow:0 14px 34px rgba(13,80,160,.16);
+      }
+      /* Rodrigo: laranja/roxo */
+      body[data-theme="rodrigo"]{
+        --bg:#f4efff; --bg2:#ffe3cc; --surface:#ffffff; --surface2:#fff4ea;
+        --ink:#33184d; --muted:#6f5a86; --line:#e3d4f5;
+        --accent:#ea580c; --accent-dark:#c2410c; --accent2:#7c3aed;
+        --hero-grad:linear-gradient(128deg,#ea580c 0%,#c026d3 58%,#7c3aed 100%);
+        --btn-grad:linear-gradient(120deg,#ea580c,#7c3aed);
+        --card-back-grad:linear-gradient(150deg,#f97316,#7c3aed);
+        --shadow:0 14px 34px rgba(124,58,237,.18);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#081c1a; --bg2:#0a2233; --surface:#102b28; --surface2:#0d2422;
+          --ink:#eaf7f1; --muted:#a7c6bc; --line:#1e423c;
+          --accent:#22c58d; --accent-dark:#3ddc97; --accent2:#3ea6ec;
+          --shadow:0 14px 34px rgba(0,0,0,.38);
+          --good:#3ddc97; --good-bg:#0d3325; --bad:#ff8a75; --bad-bg:#3d1712;
+        }
+        body[data-theme="sao-lucas"]{
+          --bg:#07182e; --bg2:#0a2444; --surface:#0e2a4a; --surface2:#0b213c;
+          --ink:#e8f2ff; --muted:#a9c4e4; --line:#1d4470;
+          --accent:#4db2ff; --accent-dark:#7cc4ff; --accent2:#818cf8;
+        }
+        body[data-theme="rodrigo"]{
+          --bg:#1d0f2e; --bg2:#2d1545; --surface:#2c1847; --surface2:#241238;
+          --ink:#f6ecff; --muted:#cdb4e8; --line:#4a2c72;
+          --accent:#fb923c; --accent-dark:#fdba74; --accent2:#c084fc;
+        }
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{
+        margin:0; font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+        color:var(--ink);
+        background:
+          radial-gradient(560px 320px at 110% -40px, var(--bg2), transparent 65%),
+          radial-gradient(520px 300px at -120px 12%, var(--bg2), transparent 65%),
+          var(--bg);
+        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      }
+      button,a{min-height:44px}
+      button{font:inherit;cursor:pointer}
+      .wrap{max-width:760px;margin:0 auto;padding:18px 16px 30px}
+      [hidden]{display:none !important}
+
+      /* ---------- Tela inicial neutra (sem parâmetro na URL) ---------- */
+      .hub{padding:10px 2px 6px}
+      .hub .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1rem}
+      .hub .brand .cross{
+        flex:0 0 auto;width:38px;height:38px;border-radius:12px;color:#fff;
+        background:linear-gradient(140deg,#0b9b6e,#1479c9);
+        display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-size:1.7rem;font-weight:800;line-height:1;
+      }
+      .hub h1{font-family:"Baloo 2",sans-serif;font-size:clamp(1.9rem,7.5vw,2.7rem);line-height:1.05;margin:18px 0 8px;font-weight:800}
+      .hub .hub-lead{margin:0;color:var(--muted);font-weight:700;line-height:1.55;max-width:38em}
+      .hub-links{display:grid;gap:12px;margin-top:20px}
+      .hub-card{
+        display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:2px solid var(--line);
+        border-radius:22px;padding:18px;text-decoration:none;color:var(--ink);
+        box-shadow:0 8px 18px rgba(10,60,60,.08);transition:border-color .15s, transform .1s;
+      }
+      .hub-card:active{transform:scale(.99)}
+      .hub-card:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
+      .hub-med{
+        flex:0 0 auto;width:54px;height:54px;border-radius:17px;color:#fff;display:grid;place-items:center;
+        font-family:"Baloo 2",sans-serif;font-size:1.9rem;font-weight:800;line-height:1;
+      }
+      .hub-med.farmasul{background:linear-gradient(140deg,#07a06d,#1479c9)}
+      .hub-med.sao-lucas{background:linear-gradient(140deg,#1479c9,#4f46e5)}
+      .hub-med.rodrigo{background:linear-gradient(140deg,#ea580c,#7c3aed)}
+      .hub-card:hover{border-color:var(--accent)}
+      .hub-body{min-width:0}
+      .hub-game{
+        display:inline-block;font-size:.74rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;
+        padding:3px 9px;border-radius:99px;color:#fff;margin-bottom:6px;
+      }
+      .hub-game.farmasul{background:#067a55}
+      .hub-game.sao-lucas{background:#0d5fa3}
+      .hub-game.rodrigo{background:#9333ea}
+      .hub-name{display:block;font-family:"Baloo 2",sans-serif;font-size:1.35rem;font-weight:800;line-height:1.15}
+      .hub-addr{display:block;margin-top:2px;color:var(--muted);font-weight:700;font-size:.9rem}
+      .hub-desc{display:block;margin-top:7px;font-weight:700;font-size:.92rem;line-height:1.45}
+      .hub-open{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px;font-weight:900;color:var(--accent-dark)}
+      .hub-open code{
+        background:var(--surface2);border:1.5px solid var(--line);border-radius:9px;padding:3px 8px;
+        font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:.78rem;color:var(--muted);font-weight:700;
+      }
+      .hub-note{margin:18px 4px 0;color:var(--muted);font-weight:700;font-size:.9rem;line-height:1.55}
+
+      /* ---------- Cabeçalho do jogo ---------- */
+      .hero{
+        margin-top:14px;border-radius:26px;padding:22px 20px 20px;color:#fff;position:relative;overflow:hidden;
+        background:var(--hero-grad);box-shadow:var(--shadow);
+      }
+      .hero::after{
+        content:"+  +  +";position:absolute;right:10px;top:2px;font-family:"Baloo 2",sans-serif;
+        font-size:3.4rem;font-weight:800;color:rgba(255,255,255,.16);letter-spacing:.35em;pointer-events:none;
+      }
+      body[data-theme="sao-lucas"] .hero::after{content:"?  ?  ?"}
+      body[data-theme="rodrigo"] .hero::after{content:"★  ★  ★";font-size:2.6rem;top:12px}
+      .hero .store{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1rem;position:relative}
+      .hero .store .cross{
+        flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#fff;color:var(--accent-dark);
+        display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-size:1.7rem;font-weight:800;line-height:1;
+      }
+      .hero .addr{margin:4px 0 0 48px;font-size:.86rem;font-weight:700;color:rgba(255,255,255,.9);position:relative}
+      .hero .badge{
+        display:inline-block;margin-top:16px;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.45);
+        border-radius:99px;padding:4px 12px;font-size:.8rem;font-weight:900;letter-spacing:.02em;position:relative;
+      }
+      .hero h1{
+        font-family:"Baloo 2",sans-serif;font-size:clamp(2.1rem,8.5vw,3.1rem);line-height:1.02;
+        margin:10px 0 6px;font-weight:800;position:relative;
+      }
+      .hero p.lead{margin:0;font-size:1rem;font-weight:700;color:rgba(255,255,255,.95);max-width:34em;position:relative}
+      .prize{
+        margin-top:16px;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.16);
+        border:1.5px dashed rgba(255,255,255,.65);border-radius:16px;padding:11px 14px;font-weight:900;position:relative;
+      }
+      .prize .tag{
+        flex:0 0 auto;background:var(--yellow);color:#5b3b00;border-radius:10px;padding:4px 9px;
+        font-family:"Baloo 2",sans-serif;font-size:1.05rem;
+      }
+      .prize span{font-size:.92rem;line-height:1.3}
+
+      /* ---------- Placar e barras ---------- */
+      .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+      .stat{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:10px 6px;text-align:center}
+      .stat b{display:block;font-family:"Baloo 2",sans-serif;font-size:1.55rem;line-height:1.05}
+      .stat span{font-size:.74rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+      .stat.time b{color:var(--accent2)}
+      .stat.time.low b{color:#e0492f}
+      .stat.score b{color:var(--accent-dark)}
+      .stat.score b.pop{animation:scorepop .3s ease}
+      @keyframes scorepop{40%{transform:scale(1.25)}}
+      .bar{height:8px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}
+      .bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s linear}
+      .bar.low i{background:#e0492f}
+      .bar.progress i{width:0;transition:width .4s ease}
+
+      /* ---------- Jogo da memória (Farmasul) ---------- */
+      .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+      @media (min-width:640px){.board{grid-template-columns:repeat(4,1fr);gap:12px}}
+      .card{
+        position:relative;border:0;padding:0;background:transparent;aspect-ratio:3/3.6;
+        perspective:700px;border-radius:18px;-webkit-tap-highlight-color:transparent;
+      }
+      .card .inner{
+        position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.4,.5,1);
+      }
+      .card.flipped .inner{transform:rotateY(180deg)}
+      .face{
+        position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;
+      }
+      .face.back{
+        background:
+          radial-gradient(circle at 50% 42%, rgba(255,255,255,.22), transparent 46%),
+          var(--card-back-grad);
+        box-shadow:0 8px 18px rgba(10,90,70,.25), inset 0 0 0 3px rgba(255,255,255,.35);
+        color:#fff;font-family:"Baloo 2",sans-serif;font-size:2.6rem;font-weight:800;
+      }
+      .face.front{
+        background:var(--surface);border:2px solid var(--line);transform:rotateY(180deg);
+        box-shadow:0 8px 18px rgba(10,90,70,.12);
+      }
+      .card.matched .face.front{border-color:var(--accent);background:var(--surface2);box-shadow:0 0 0 3px var(--good-bg)}
+      .face.front .icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff}
+      .face.front .icon svg{width:32px;height:32px}
+      .face.front .name{font-weight:900;font-size:.92rem;text-align:center;line-height:1.15}
+      .card:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
+      .card:disabled{cursor:default}
+
+      /* ---------- Quiz (São Lucas) ---------- */
+      .quiz-card{
+        margin-top:14px;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;
+        padding:20px 18px;box-shadow:0 8px 18px rgba(10,60,120,.07);
+      }
+      .quiz-topic{
+        display:inline-block;background:var(--surface2);border:1.5px solid var(--line);color:var(--accent-dark);
+        border-radius:99px;padding:3px 11px;font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;
+      }
+      .quiz-q{font-family:"Baloo 2",sans-serif;font-size:1.45rem;font-weight:700;line-height:1.25;margin:12px 0 4px}
+      .quiz-intro{color:var(--muted);font-weight:700;line-height:1.55;margin:6px 0 0}
+      .options{display:grid;gap:10px;margin-top:16px}
+      .option{
+        display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+        background:var(--surface2);border:2px solid var(--line);border-radius:16px;
+        padding:14px 16px;font-weight:800;font-size:1rem;color:var(--ink);line-height:1.35;
+        transition:border-color .15s, background .15s, transform .1s;
+      }
+      .option:active{transform:scale(.99)}
+      .option .letter{
+        flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+        background:var(--surface);border:2px solid var(--line);color:var(--accent-dark);
+        font-family:"Baloo 2",sans-serif;font-weight:800;
+      }
+      .option:not(:disabled):hover{border-color:var(--accent)}
+      .option:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+      .option.correct{border-color:var(--good);background:var(--good-bg)}
+      .option.correct .letter{background:var(--good);border-color:var(--good);color:#fff}
+      .option.wrong{border-color:var(--bad);background:var(--bad-bg)}
+      .option.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+      .option:disabled{cursor:default;opacity:.92}
+      .feedback{
+        margin-top:16px;border-radius:16px;padding:14px 16px;font-weight:800;line-height:1.5;font-size:.98rem;
+        border:2px solid var(--line);background:var(--surface2);
+      }
+      .feedback.good{border-color:var(--good);background:var(--good-bg)}
+      .feedback.bad{border-color:var(--bad);background:var(--bad-bg)}
+
+      /* ---------- Pegue os Saudáveis (Rodrigo) ---------- */
+      .catch-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+      .cell{
+        position:relative;border:2px solid var(--line);background:var(--surface);border-radius:20px;
+        aspect-ratio:1;padding:6px;display:grid;place-items:center;overflow:hidden;
+        -webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s;
+      }
+      .cell::before{
+        content:"";position:absolute;width:10px;height:10px;border-radius:50%;
+        background:var(--line);opacity:.7;
+      }
+      .cell.has-item::before{display:none}
+      .cell:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+      .cell .item{display:flex;flex-direction:column;align-items:center;gap:5px;animation:itempop .22s cubic-bezier(.3,1.6,.5,1)}
+      @keyframes itempop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+      .cell .item .icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff}
+      .cell .item .icon svg{width:31px;height:31px}
+      .cell .item .name{font-weight:900;font-size:.84rem;line-height:1.1;text-align:center}
+      .cell.flash-good{background:var(--good-bg);border-color:var(--good)}
+      .cell.flash-bad{background:var(--bad-bg);border-color:var(--bad)}
+      .cell .float{
+        position:absolute;top:8px;left:50%;transform:translateX(-50%);
+        font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.3rem;pointer-events:none;
+        animation:floatup .7s ease forwards;
+      }
+      .cell .float.plus{color:var(--good)}
+      .cell .float.minus{color:var(--bad)}
+      @keyframes floatup{to{transform:translate(-50%,-20px);opacity:0}}
+      @media (max-width:380px){
+        .cell .item .icon{width:46px;height:46px}
+        .cell .item .icon svg{width:27px;height:27px}
+        .cell .item .name{font-size:.78rem}
+      }
+
+      /* ---------- Dica, botões, rodapé ---------- */
+      .tip{
+        margin-top:14px;min-height:58px;background:var(--surface);border:1.5px solid var(--line);
+        border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:.97rem;line-height:1.4;
+      }
+      .tip .bulb{
+        flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#fff3d6;color:#b97a00;
+        display:grid;place-items:center;
+      }
+      @media (prefers-color-scheme: dark){.tip .bulb{background:#3d2f08;color:#ffcf5c}}
+      .tip .bulb svg{width:21px;height:21px}
+      .tip.good{border-color:var(--accent)}
+      .tip.bad{border-color:var(--bad)}
+      .controls{margin-top:14px;display:flex;gap:10px}
+      .btn{
+        flex:1;border:0;border-radius:18px;padding:15px 18px;font-family:"Baloo 2",sans-serif;
+        font-size:1.18rem;font-weight:800;text-decoration:none;text-align:center;
+        display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .1s, filter .15s;
+      }
+      .btn:active{transform:scale(.98)}
+      .btn-primary{background:var(--btn-grad);color:#fff;box-shadow:0 10px 22px rgba(10,80,100,.28)}
+      .btn-primary:hover{filter:brightness(1.06)}
+      .howto{margin:14px 4px 0;color:var(--muted);font-weight:700;font-size:.9rem;line-height:1.55;text-align:center}
+      footer{margin-top:26px;padding-top:16px;border-top:1.5px solid var(--line);color:var(--muted);font-size:.82rem;font-weight:600;line-height:1.6;text-align:center}
+      footer b{color:var(--ink)}
+
+      /* ---------- Modais ---------- */
+      .overlay{
+        position:fixed;inset:0;background:rgba(10,18,36,.62);backdrop-filter:blur(3px);
+        display:none;align-items:center;justify-content:center;padding:18px;z-index:50;
+        padding-bottom:max(18px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      }
+      .overlay.open{display:flex}
+      .modal{
+        position:relative;background:var(--surface);border-radius:28px;max-width:430px;width:100%;
+        padding:30px 24px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);
+        overflow:hidden;animation:pop .35s cubic-bezier(.3,1.5,.5,1);
+        max-height:calc(100dvh - 40px);overflow-y:auto;
+      }
+      @keyframes pop{from{transform:scale(.85) translateY(16px);opacity:0}to{transform:none;opacity:1}}
+      .modal .trophy{
+        width:76px;height:76px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;color:#fff;
+        background:var(--btn-grad);
+      }
+      .modal .trophy svg{width:40px;height:40px}
+      .modal h2{font-family:"Baloo 2",sans-serif;font-size:2rem;margin:4px 0 6px;line-height:1.1}
+      .modal p{margin:0;color:var(--muted);font-weight:700;line-height:1.55}
+      .modal .score{margin-top:12px;font-weight:900;color:var(--ink)}
+      .coupon{
+        margin:18px 0 6px;border:2.5px dashed var(--accent);border-radius:20px;padding:16px 14px;background:var(--surface2);
+      }
+      .coupon .off{font-family:"Baloo 2",sans-serif;font-size:1.22rem;font-weight:800;color:var(--accent-dark);line-height:1.3}
+      .coupon .code{
+        margin-top:10px;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:1.6rem;font-weight:800;
+        letter-spacing:.12em;color:var(--ink);word-break:break-all;
+      }
+      .coupon .where{margin-top:6px;font-size:.85rem;font-weight:800;color:var(--muted)}
+      .modal .actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+      .btn-copy{background:var(--surface2);color:var(--ink);border:2px solid var(--line);font-size:1.05rem}
+      .btn-whats{background:#22b45e;color:#fff;box-shadow:0 10px 22px rgba(34,180,94,.35);font-size:1.12rem}
+      .btn-whats svg{width:24px;height:24px;flex:0 0 auto}
+      .btn-ghost{background:transparent;color:var(--muted);font-size:1rem;padding:10px}
+      .copied{font-size:.88rem;font-weight:900;color:var(--accent-dark);min-height:1.2em}
+      .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+      .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:0;animation:fall linear forwards}
+      @keyframes fall{
+        0%{transform:translateY(0) rotate(0);opacity:1}
+        100%{transform:translateY(560px) rotate(640deg);opacity:.9}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .card .inner{transition:none}
+        .modal{animation:none}
+        .confetti{display:none}
+        .bar i{transition:none}
+        .cell .item{animation:none}
+        .cell .float{animation:none;opacity:0}
+        .stat.score b.pop{animation:none}
+      }
+    </style>
+  </head>
+  <body data-theme="hub">
+    <main class="wrap">
+      <!-- Tela inicial neutra: aparece só sem o parâmetro ?farmacia= na URL.
+           Cada farmácia tem um jogo diferente, com link próprio e isolado:
+           quem abre o link de uma vê apenas a marca e o jogo dela. -->
+      <section class="hub" id="hubView" hidden>
+        <div class="brand">
+          <span class="cross" aria-hidden="true">+</span>
+          <span>RMSPedro Soluções</span>
+        </div>
+        <h1>Um jogo para cada farmácia</h1>
+        <p class="hub-lead">Cada farmácia de Luminárias tem a sua versão separada e independente — jogo, cores, prêmio, WhatsApp e cupom próprios, sem citar as concorrentes. Abra o link de uma delas:</p>
+        <nav class="hub-links" aria-label="Versões do jogo por farmácia">
+          <a class="hub-card" href="?farmacia=farmasul">
+            <span class="hub-med farmasul" aria-hidden="true">+</span>
+            <span class="hub-body">
+              <span class="hub-game farmasul">Memória da Saúde · jogo da memória</span>
+              <span class="hub-name">Drogarias Farmasul</span>
+              <span class="hub-addr">Av. Florenzano, 89 · Luminárias/MG</span>
+              <span class="hub-desc">Tema verde. Encontre os 6 pares de hábitos saudáveis em 90 segundos e ganhe 10% em perfumaria e higiene.</span>
+              <span class="hub-open">Abrir versão separada → <code>?farmacia=farmasul</code></span>
+            </span>
+          </a>
+          <a class="hub-card" href="?farmacia=sao-lucas">
+            <span class="hub-med sao-lucas" aria-hidden="true">?</span>
+            <span class="hub-body">
+              <span class="hub-game sao-lucas">Quiz da Saúde · perguntas e respostas</span>
+              <span class="hub-name">Drogaria São Lucas</span>
+              <span class="hub-addr">Praça Nossa Sra. do Carmo, 120 · Luminárias/MG</span>
+              <span class="hub-desc">Tema azul. Responda 5 perguntas de hábitos saudáveis, acerte pelo menos 4 e ganhe aferição de pressão gratuita + 10% em higiene pessoal.</span>
+              <span class="hub-open">Abrir versão separada → <code>?farmacia=sao-lucas</code></span>
+            </span>
+          </a>
+          <a class="hub-card" href="?farmacia=rodrigo">
+            <span class="hub-med rodrigo" aria-hidden="true">★</span>
+            <span class="hub-body">
+              <span class="hub-game rodrigo">Pegue os Saudáveis · reflexo</span>
+              <span class="hub-name">Drogaria do Rodrigo</span>
+              <span class="hub-addr">Rua Silva Pinto, 39 · Luminárias/MG</span>
+              <span class="hub-desc">Tema laranja e roxo. Em 30 segundos, toque nos itens saudáveis, fuja dos não saudáveis e faça 12 pontos para ganhar o prêmio da farmácia.</span>
+              <span class="hub-open">Abrir versão separada → <code>?farmacia=rodrigo</code></span>
+            </span>
+          </a>
+        </nav>
+        <p class="hub-note">Na abordagem, envie para cada farmácia somente o link dela: quem abre vê apenas a própria marca e o próprio jogo, nunca o nome das concorrentes.</p>
+      </section>
+
+      <div id="gameView" hidden>
+        <section class="hero">
+          <div class="store">
+            <span class="cross" id="heroSymbol" aria-hidden="true">+</span>
+            <span id="storeName">Farmácia</span>
+          </div>
+          <p class="addr" id="storeAddr">Luminárias/MG</p>
+          <span class="badge" id="gameBadge"></span>
+          <h1 id="gameTitle">Jogo da Saúde</h1>
+          <p class="lead" id="gameLead"></p>
+          <div class="prize">
+            <span class="tag" id="prizeTag"></span>
+            <span id="prizeText"></span>
+          </div>
+        </section>
+
+        <!-- ===== Farmasul: Memória da Saúde ===== -->
+        <section id="memoryGame" hidden aria-label="Jogo da memória">
+          <div class="stats">
+            <div class="stat time" id="statTime"><b id="time">1:30</b><span>Tempo</span></div>
+            <div class="stat score"><b id="pairs">0/6</b><span>Pares</span></div>
+            <div class="stat"><b id="attempts">0</b><span>Tentativas</span></div>
+          </div>
+          <div class="bar" id="timebar" aria-hidden="true"><i id="timefill"></i></div>
+          <div class="board" id="board" aria-label="Cartas do jogo da memória"></div>
+          <div class="tip" id="tip" aria-live="polite">
+            <span class="bulb" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+            </span>
+            <span id="tipText">Toque em <b>Começar</b> e vire duas cartas por vez para achar os pares.</span>
+          </div>
+          <div class="controls">
+            <button class="btn btn-primary" id="startBtn" type="button">▶ Começar o jogo</button>
+          </div>
+          <p class="howto">São 12 cartas e 6 hábitos: água, fruta, protetor solar, escovação, sono e exercício. A cada par certo, aparece uma dica de saúde.</p>
+        </section>
+
+        <!-- ===== São Lucas: Quiz da Saúde ===== -->
+        <section id="quizGame" hidden aria-label="Quiz da Saúde">
+          <div class="stats">
+            <div class="stat time"><b id="quizStep">–/5</b><span>Pergunta</span></div>
+            <div class="stat score"><b id="quizScore">0</b><span>Acertos</span></div>
+            <div class="stat"><b>4/5</b><span>Meta</span></div>
+          </div>
+          <div class="bar progress" aria-hidden="true"><i id="quizFill"></i></div>
+          <div class="quiz-card">
+            <span class="quiz-topic" id="quizTopic">Hábitos saudáveis</span>
+            <p class="quiz-q" id="quizQuestion">Pronto para testar seus hábitos?</p>
+            <p class="quiz-intro" id="quizIntro">São 5 perguntas rápidas sobre água, protetor solar, escovação, sono e caminhada. A cada resposta, você vê na hora se acertou e o porquê. Acertando pelo menos 4, o cupom é seu.</p>
+            <div class="options" id="quizOptions"></div>
+            <div class="feedback" id="quizFeedback" role="status" aria-live="polite" hidden></div>
+            <div class="controls" id="quizNextWrap" hidden>
+              <button class="btn btn-primary" id="quizNextBtn" type="button">Próxima pergunta →</button>
+            </div>
+          </div>
+          <div class="controls" id="quizStartWrap">
+            <button class="btn btn-primary" id="quizStartBtn" type="button">▶ Começar o quiz</button>
+          </div>
+          <p class="howto">Sem pressa e sem pegadinha: é só escolher a alternativa que faz mais bem para a sua saúde no dia a dia.</p>
+        </section>
+
+        <!-- ===== Rodrigo: Pegue os Saudáveis ===== -->
+        <section id="catchGame" hidden aria-label="Pegue os Saudáveis">
+          <div class="stats">
+            <div class="stat time" id="catchStatTime"><b id="catchTime">0:30</b><span>Tempo</span></div>
+            <div class="stat score"><b id="catchScore">0</b><span>Pontos</span></div>
+            <div class="stat"><b>12</b><span>Meta</span></div>
+          </div>
+          <div class="bar" id="catchBar" aria-hidden="true"><i id="catchFill"></i></div>
+          <div class="catch-board" id="catchBoard" aria-label="Grade do jogo de reflexo"></div>
+          <div class="tip" id="catchTip" aria-live="polite">
+            <span class="bulb" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+            </span>
+            <span id="catchTipText">Toque em <b>Começar</b>: item saudável vale <b>+1</b>, item não saudável tira <b>1 ponto</b>.</span>
+          </div>
+          <div class="controls">
+            <button class="btn btn-primary" id="catchStartBtn" type="button">▶ Começar o jogo</button>
+          </div>
+          <p class="howto">Saudáveis: maçã, água, verdura e cenoura. Fuja de refrigerante, doce e fritura — eles aparecem rapidinho e somem!</p>
+        </section>
+
+        <footer>
+          <p><b>Jogo demonstrativo</b> criado por <b>RMSPedro Soluções · Raphael Miranda</b> para a <b id="footerStore">farmácia</b>, em Luminárias/MG.</p>
+          <p>O prêmio, a validade e as condições do cupom são definidos pela farmácia participante. O cupom não se aplica a medicamentos, salvo definição expressa da farmácia.</p>
+        </footer>
+      </div>
+    </main>
+
+    <!-- Vitória -->
+    <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="modal">
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+        <div class="trophy" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>
+        </div>
+        <h2 id="winTitle">Parabéns, você venceu!</h2>
+        <p id="winText"></p>
+        <p class="score" id="winScore"></p>
+        <div class="coupon">
+          <div class="off" id="couponOff"></div>
+          <div class="code" id="couponCode">CUPOM-0000</div>
+          <div class="where" id="couponWhere"></div>
+        </div>
+        <div class="copied" id="copiedMsg" aria-live="polite"></div>
+        <div class="actions">
+          <a class="btn btn-whats" id="whatsBtn" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>
+            Resgatar pelo WhatsApp
+          </a>
+          <button class="btn btn-copy" id="copyBtn" type="button">Copiar código do cupom</button>
+          <button class="btn btn-ghost" id="playAgainBtn" type="button">Jogar de novo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Derrota -->
+    <div class="overlay" id="loseOverlay" role="dialog" aria-modal="true" aria-labelledby="loseTitle">
+      <div class="modal">
+        <div class="trophy" aria-hidden="true" style="background:linear-gradient(140deg,#f59e0b,#e0492f)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        </div>
+        <h2 id="loseTitle">O tempo acabou!</h2>
+        <p id="loseText">Faltou pouco. Tente outra vez para ganhar o cupom.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="retryBtn" type="button">Tentar de novo</button>
+          <button class="btn btn-ghost" id="closeLoseBtn" type="button">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* Três versões independentes, uma por farmácia, escolhidas pelo parâmetro da URL.
+         Cada uma tem jogo, tema, prêmio, WhatsApp e prefixo de cupom próprios:
+           ?farmacia=farmasul   -> Memória da Saúde (verde)
+           ?farmacia=sao-lucas  -> Quiz da Saúde (azul)
+           ?farmacia=rodrigo    -> Pegue os Saudáveis (laranja/roxo)
+         Sem parâmetro válido, aparece a tela inicial neutra com os 3 links. */
+      var PHARMACIES = [
+        {
+          id:"farmasul", game:"memory", name:"Drogarias Farmasul", addr:"Av. Florenzano, 89",
+          phone:"5535998109065", prefix:"FARMASUL", symbol:"+",
+          title:"Memória da Saúde",
+          badge:"Jogo da memória · 6 pares · 90 segundos",
+          lead:"Encontre os 6 pares de hábitos saudáveis antes que o tempo acabe e ganhe um cupom da farmácia.",
+          prizeTag:"10% OFF",
+          prizeText:"em perfumaria e higiene para quem encontrar os 6 pares em 90 segundos",
+          couponOff:"10% de desconto em perfumaria e higiene",
+          prizeShort:"10% de desconto em perfumaria e higiene",
+          winText:"Você encontrou todos os pares de hábitos saudáveis. Mostre o cupom abaixo na farmácia ou resgate pelo WhatsApp.",
+          confetti:["#0b9b6e","#1479c9","#ffb703","#22c58d","#0b8f7d"]
+        },
+        {
+          id:"sao-lucas", game:"quiz", name:"Drogaria São Lucas", addr:"Praça Nossa Sra. do Carmo, 120",
+          phone:"5535992077152", prefix:"SAOLUCAS", symbol:"?",
+          title:"Quiz da Saúde",
+          badge:"Quiz · 5 perguntas · acerte 4 para vencer",
+          lead:"Responda 5 perguntas rápidas sobre hábitos saudáveis. Acertando pelo menos 4, você ganha o prêmio da farmácia.",
+          prizeTag:"GRÁTIS + 10%",
+          prizeText:"aferição de pressão gratuita + 10% em higiene pessoal para quem acertar 4 de 5 perguntas",
+          couponOff:"Aferição de pressão gratuita + 10% em higiene pessoal",
+          prizeShort:"aferição de pressão gratuita + 10% em higiene pessoal",
+          winText:"Você mostrou que conhece os hábitos que cuidam da saúde. Mostre o cupom abaixo na farmácia ou resgate pelo WhatsApp.",
+          confetti:["#1479c9","#4f46e5","#38bdf8","#ffb703","#2563eb"]
+        },
+        {
+          id:"rodrigo", game:"catch", name:"Drogaria do Rodrigo", addr:"Rua Silva Pinto, 39",
+          phone:"5535997306794", prefix:"RODRIGO", symbol:"★",
+          title:"Pegue os Saudáveis",
+          badge:"Reflexo · 30 segundos · meta de 12 pontos",
+          lead:"Em 30 segundos, toque nos itens saudáveis que aparecerem e fuja dos não saudáveis. Faça 12 pontos ou mais para ganhar.",
+          prizeTag:"15% OFF",
+          prizeText:"em vitaminas e suplementos selecionados ou brinde em compras acima de R$ 50 — prêmio definido pela farmácia",
+          couponOff:"15% em vitaminas e suplementos selecionados ou brinde em compras acima de R$ 50 (prêmio definido pela farmácia)",
+          prizeShort:"15% em vitaminas e suplementos selecionados ou brinde em compras acima de R$ 50, conforme prêmio definido pela farmácia",
+          winText:"Reflexo afiado e escolhas saudáveis! Mostre o cupom abaixo na farmácia ou resgate pelo WhatsApp.",
+          confetti:["#f97316","#7c3aed","#ffb703","#c026d3","#fb923c"]
+        }
+      ];
+
+      var ICONS = {
+        agua:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.7 6.6 9.2a7.4 7.4 0 1 0 10.8 0L12 2.7z"/></svg>',
+        fruta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c.6-2.2 2.2-3.7 4.5-4-.2 2.4-1.7 4-4 4.2"/><path d="M12 8c-1.2-1.3-3.2-1.7-4.8-.8C5 8.5 4.4 11.4 5.4 14.6c.9 3 2.8 6.4 4.4 6.4 1 0 1.3-.5 2.2-.5s1.2.5 2.2.5c1.6 0 3.5-3.4 4.4-6.4 1-3.2.4-6.1-1.8-7.4C15.2 6.3 13.2 6.7 12 8z"/></svg>',
+        sol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>',
+        dente:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5.2c-1.4-1.5-3.9-2-5.7-.8C4.2 5.8 3.8 8.6 4.6 11.2c.7 2.3 1.1 4.9 1.5 7.2.2 1.4 1.9 1.7 2.5.4.6-1.4 1-3.6 3.4-3.6s2.8 2.2 3.4 3.6c.6 1.3 2.3 1 2.5-.4.4-2.3.8-4.9 1.5-7.2.8-2.6.4-5.4-1.7-6.8-1.8-1.2-4.3-.7-5.7.8z"/></svg>',
+        sono:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.6 8.6 0 1 1 9.8 3.4a7 7 0 1 0 10.8 10.8z"/></svg>',
+        exercicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>',
+        verdura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10.5 11.5 4.5 20 4c.5 8.5-5.5 15-14 15"/><path d="M5 19c2-5.5 6-10 11-12.5"/></svg>',
+        cenoura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5c.5-1.8 1.8-3 3.7-3.4-.1 1.9-1.2 3.4-2.9 4"/><path d="M13.8 6.2c1.9.4 3.4 1.9 3.8 3.8.3 1.5-.4 2.9-1.7 3.9L6 21.5a1.6 1.6 0 0 1-2.5-2L10 10c1-1.3 2.4-2 3.8-3.8z"/><path d="M9.5 13.5l2 2M12 10.5l1.8 1.8"/></svg>',
+        refrigerante:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3 11 8.5"/><path d="M6 8.5h11l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8.5z"/><path d="M6.6 13h9.8"/><circle cx="10" cy="16.5" r=".6" fill="currentColor"/><circle cx="13" cy="18" r=".6" fill="currentColor"/></svg>',
+        doce:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M8 9 3.5 6.5c-.6 2.2-.6 4.8 0 7L8 15M16 9l4.5-2.5c.6 2.2.6 4.8 0 7L16 15"/><path d="M10 9.5c.8 1.6.8 3.4 0 5M14 9.5c-.8 1.6-.8 3.4 0 5"/></svg>',
+        fritura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11V4.5M12 11V3M16 11V4.5"/><path d="M5.5 10.5h13l-1.4 9.3a2 2 0 0 1-2 1.7H8.9a2 2 0 0 1-2-1.7L5.5 10.5z"/><path d="M5.5 10.5c2.2 1.6 4.3 2.4 6.5 2.4s4.3-.8 6.5-2.4"/></svg>'
+      };
+
+      var $ = function(id){ return document.getElementById(id); };
+      var current = PHARMACIES[0];
+      var coupon = "";
+
+      function shuffle(arr){
+        for (var i = arr.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+      function fmt(s){
+        s = Math.max(0, Math.ceil(s));
+        return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+      }
+      function closeModals(){
+        $("winOverlay").classList.remove("open");
+        $("loseOverlay").classList.remove("open");
+      }
+      function setStartLabels(text){
+        $("startBtn").textContent = text;
+        $("quizStartBtn").textContent = text;
+        $("catchStartBtn").textContent = text;
+      }
+
+      /* ---------- Vitória / derrota (compartilhado pelos 3 jogos) ---------- */
+      function makeCoupon(){
+        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "";
+        for (var i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return current.prefix + "-" + code;
+      }
+      function win(scoreText){
+        coupon = makeCoupon();
+        $("winText").textContent = current.winText;
+        $("winScore").textContent = scoreText;
+        $("couponOff").textContent = current.couponOff;
+        $("couponCode").textContent = coupon;
+        $("couponWhere").textContent = current.name + " · " + current.addr + " · Luminárias/MG";
+        $("copiedMsg").textContent = "";
+        var msg = "Olá, " + current.name + "! Venci o jogo " + current.title + " e ganhei o cupom " + coupon +
+                  " (" + current.prizeShort + "). Como faço para resgatar?";
+        $("whatsBtn").href = "https://wa.me/" + current.phone + "?text=" + encodeURIComponent(msg);
+        setStartLabels("▶ Jogar de novo");
+        setTimeout(function(){
+          $("winOverlay").classList.add("open");
+          launchConfetti();
+        }, 600);
+      }
+      function lose(title, text){
+        $("loseTitle").textContent = title;
+        $("loseText").textContent = text;
+        setStartLabels("▶ Tentar de novo");
+        $("loseOverlay").classList.add("open");
+      }
+      function launchConfetti(){
+        var box = $("confetti");
+        box.innerHTML = "";
+        var colors = current.confetti;
+        for (var i = 0; i < 80; i++){
+          var p = document.createElement("i");
+          p.style.left = Math.random() * 100 + "%";
+          p.style.background = colors[i % colors.length];
+          p.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+          p.style.animationDelay = (Math.random() * 0.7) + "s";
+          if (Math.random() > 0.5) p.style.borderRadius = "50%";
+          box.appendChild(p);
+        }
+        setTimeout(function(){ box.innerHTML = ""; }, 4500);
+      }
+
+      /* ================================================================
+         Farmasul — Memória da Saúde (6 pares, 90s)
+         ================================================================ */
+      var HABITS = [
+        { id:"agua", name:"Beber água", color:"#1479c9", tip:"Beber água ao longo do dia ajuda o corpo a funcionar bem. Tenha sempre uma garrafinha por perto!" },
+        { id:"fruta", name:"Comer fruta", color:"#e0492f", tip:"Frutas têm fibras e vitaminas. Que tal trocar um lanche industrializado por uma fruta hoje?" },
+        { id:"sol", name:"Protetor solar", color:"#e8930c", tip:"Use protetor solar todos os dias, mesmo nublado — e reaplique a cada 2 horas ao ar livre." },
+        { id:"dente", name:"Escovar os dentes", color:"#0b9b6e", tip:"Escove os dentes após as refeições e antes de dormir. Não esqueça do fio dental!" },
+        { id:"sono", name:"Dormir bem", color:"#5b5bd6", tip:"Dormir de 7 a 9 horas por noite melhora a memória, o humor e a imunidade." },
+        { id:"exercicio", name:"Exercício", color:"#d6336c", tip:"30 minutos de caminhada por dia já fazem diferença para o coração e para a mente." }
+      ];
+      var MEM_TIME = 90;
+      var deck = [], flipped = [], matched = {}, pairs = 0, attempts = 0;
+      var memPlaying = false, memLocked = false, memTimeLeft = MEM_TIME, memTimer = null;
+
+      function memStats(){
+        $("time").textContent = fmt(memTimeLeft);
+        $("pairs").textContent = pairs + "/6";
+        $("attempts").textContent = attempts;
+        $("timefill").style.width = Math.max(0, Math.min(100, memTimeLeft / MEM_TIME * 100)) + "%";
+        var low = memPlaying && memTimeLeft <= 15;
+        $("statTime").classList.toggle("low", low);
+        $("timebar").classList.toggle("low", low);
+      }
+      function memTip(html, good){
+        $("tipText").innerHTML = html;
+        $("tip").classList.toggle("good", !!good);
+      }
+      function deal(){
+        deck = shuffle(HABITS.concat(HABITS).map(function(h){ return { habit:h }; }));
+        var board = $("board");
+        board.innerHTML = "";
+        deck.forEach(function(card, idx){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "card";
+          b.setAttribute("aria-label", "Carta virada para baixo");
+          b.innerHTML =
+            '<span class="inner">' +
+              '<span class="face back" aria-hidden="true">+</span>' +
+              '<span class="face front">' +
+                '<span class="icon" style="background:' + card.habit.color + '">' + ICONS[card.habit.id] + "</span>" +
+                '<span class="name">' + card.habit.name + "</span>" +
+              "</span>" +
+            "</span>";
+          b.addEventListener("click", function(){ flipCard(idx, b); });
+          board.appendChild(b);
+        });
+      }
+      function resetMemory(tipHtml){
+        if (memTimer){ clearInterval(memTimer); memTimer = null; }
+        memPlaying = false; memLocked = false; flipped = []; matched = {};
+        pairs = 0; attempts = 0; memTimeLeft = MEM_TIME; coupon = "";
+        closeModals();
+        setStartLabels("▶ Começar o jogo");
+        deal();
+        memStats();
+        memTip(tipHtml || "Toque em <b>Começar</b> e vire duas cartas por vez para achar os pares.", false);
+      }
+      function startMemory(){
+        resetMemory("Valendo! Encontre os <b>6 pares</b> em 90 segundos.");
+        memPlaying = true;
+        setStartLabels("↻ Reiniciar");
+        memTimer = setInterval(function(){
+          memTimeLeft -= 0.2;
+          if (memTimeLeft <= 0){
+            memTimeLeft = 0;
+            memStats();
+            memPlaying = false;
+            clearInterval(memTimer); memTimer = null;
+            memTip("O tempo acabou com <b>" + pairs + "/6 pares</b>. Toque em <b>Tentar de novo</b>!", false);
+            lose("O tempo acabou!",
+              "Você achou " + pairs + " de 6 pares. Embaralhamos as cartas de novo — tente outra vez para ganhar o cupom da " + current.name + ".");
+            return;
+          }
+          memStats();
+        }, 200);
+        memStats();
+      }
+      function flipCard(idx, el){
+        if (!memPlaying){
+          startMemory();
+          el = $("board").children[idx];
+        }
+        if (memLocked || matched[idx] || flipped.indexOf(idx) !== -1) return;
+        el.classList.add("flipped");
+        el.setAttribute("aria-label", deck[idx].habit.name);
+        flipped.push(idx);
+        if (flipped.length < 2) return;
+
+        attempts++;
+        var a = flipped[0], b = flipped[1];
+        var cards = $("board").children;
+        if (deck[a].habit.id === deck[b].habit.id){
+          matched[a] = true; matched[b] = true;
+          cards[a].classList.add("matched");
+          cards[b].classList.add("matched");
+          cards[a].disabled = true; cards[b].disabled = true;
+          flipped = [];
+          pairs++;
+          memTip("<b>Par certo: " + deck[a].habit.name + "!</b> " + deck[a].habit.tip, true);
+          memStats();
+          if (pairs === HABITS.length){
+            memPlaying = false;
+            if (memTimer){ clearInterval(memTimer); memTimer = null; }
+            var used = MEM_TIME - Math.max(0, Math.ceil(memTimeLeft));
+            win("Você terminou em " + used + "s, com " + attempts + (attempts === 1 ? " tentativa." : " tentativas."));
+          }
+        } else {
+          memLocked = true;
+          memStats();
+          setTimeout(function(){
+            cards[a].classList.remove("flipped");
+            cards[b].classList.remove("flipped");
+            cards[a].setAttribute("aria-label", "Carta virada para baixo");
+            cards[b].setAttribute("aria-label", "Carta virada para baixo");
+            flipped = [];
+            memLocked = false;
+          }, 850);
+        }
+      }
+
+      /* ================================================================
+         São Lucas — Quiz da Saúde (5 perguntas, acerte 4)
+         ================================================================ */
+      var QUESTIONS = [
+        {
+          topic:"Hidratação",
+          q:"Qual hábito ajuda o corpo a ficar bem hidratado ao longo do dia?",
+          options:["Beber água regularmente, sem esperar a sede apertar", "Beber só refrigerante nas refeições", "Evitar líquidos durante o dia"],
+          correct:0,
+          explain:"Beber água ao longo do dia ajuda rins, pele, intestino e até a concentração. Tenha uma garrafinha sempre por perto."
+        },
+        {
+          topic:"Proteção solar",
+          q:"Quando é indicado usar protetor solar?",
+          options:["Só na praia, em dia de sol forte", "Todos os dias, mesmo com tempo nublado", "Apenas no verão"],
+          correct:1,
+          explain:"Os raios UV atravessam as nuvens. Usar protetor todos os dias — e reaplicar a cada 2 horas ao ar livre — protege a pele."
+        },
+        {
+          topic:"Saúde bucal",
+          q:"Qual é o cuidado certo com a escovação dos dentes?",
+          options:["Escovar só de manhã, bem rapidinho", "Escovar apenas quando sentir mau hálito", "Escovar após as refeições e antes de dormir, sem esquecer o fio dental"],
+          correct:2,
+          explain:"Escovar após as refeições e antes de dormir, com fio dental todo dia, previne cáries, gengivite e mau hálito."
+        },
+        {
+          topic:"Sono",
+          q:"Em geral, quantas horas de sono por noite um adulto precisa?",
+          options:["De 7 a 9 horas", "De 3 a 4 horas já bastam", "Mais de 14 horas, sempre"],
+          correct:0,
+          explain:"Dormir de 7 a 9 horas melhora memória, humor, imunidade e disposição para o dia seguinte."
+        },
+        {
+          topic:"Movimento",
+          q:"O que uma caminhada de cerca de 30 minutos por dia faz pela saúde?",
+          options:["Não faz diferença nenhuma", "Ajuda o coração, a mente e o controle do peso", "Só serve para quem já é atleta"],
+          correct:1,
+          explain:"Caminhar 30 minutos por dia fortalece o coração, reduz o estresse e ajuda a manter o peso — e cabe na rotina de quase todo mundo."
+        }
+      ];
+      var QUIZ_TOTAL = 5, QUIZ_GOAL = 4;
+      var quizOrder = [], quizIdx = 0, quizScore = 0, quizPlaying = false, quizAnswered = false;
+
+      function quizStats(){
+        $("quizStep").textContent = quizOrder.length ? (quizIdx + 1) + "/" + QUIZ_TOTAL : "–/" + QUIZ_TOTAL;
+        $("quizScore").textContent = quizScore;
+        $("quizFill").style.width = (quizOrder.length ? (quizIdx + 1) / QUIZ_TOTAL * 100 : 0) + "%";
+      }
+      function resetQuiz(){
+        quizPlaying = false; quizAnswered = false;
+        quizOrder = []; quizIdx = 0; quizScore = 0; coupon = "";
+        closeModals();
+        setStartLabels("▶ Começar o quiz");
+        $("quizStartWrap").hidden = false;
+        $("quizTopic").textContent = "Hábitos saudáveis";
+        $("quizQuestion").textContent = "Pronto para testar seus hábitos?";
+        $("quizIntro").hidden = false;
+        $("quizOptions").innerHTML = "";
+        $("quizFeedback").hidden = true;
+        $("quizNextWrap").hidden = true;
+        quizStats();
+      }
+      function startQuiz(){
+        closeModals();
+        quizOrder = shuffle(QUESTIONS.slice());
+        quizIdx = 0; quizScore = 0;
+        quizPlaying = true;
+        $("quizStartWrap").hidden = true;
+        showQuestion();
+      }
+      function showQuestion(){
+        quizAnswered = false;
+        var item = quizOrder[quizIdx];
+        $("quizTopic").textContent = item.topic;
+        $("quizQuestion").textContent = item.q;
+        $("quizIntro").hidden = true;
+        $("quizFeedback").hidden = true;
+        $("quizNextWrap").hidden = true;
+        var opts = shuffle(item.options.map(function(text, i){
+          return { text:text, correct:i === item.correct };
+        }));
+        var box = $("quizOptions");
+        box.innerHTML = "";
+        var letters = ["A", "B", "C"];
+        opts.forEach(function(opt, i){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "option";
+          b.innerHTML = '<span class="letter" aria-hidden="true">' + letters[i] + "</span><span></span>";
+          b.children[1].textContent = opt.text;
+          b.addEventListener("click", function(){ answerQuiz(opt, b); });
+          box.appendChild(b);
+        });
+        quizStats();
+      }
+      function answerQuiz(opt, btn){
+        if (!quizPlaying || quizAnswered) return;
+        quizAnswered = true;
+        var item = quizOrder[quizIdx];
+        var buttons = $("quizOptions").children;
+        var correctText = item.options[item.correct];
+        for (var i = 0; i < buttons.length; i++){
+          buttons[i].disabled = true;
+          if (buttons[i].children[1].textContent === correctText) buttons[i].classList.add("correct");
+        }
+        var fb = $("quizFeedback");
+        if (opt.correct){
+          quizScore++;
+          fb.className = "feedback good";
+          fb.innerHTML = "<b>Isso mesmo, resposta certa!</b> ";
+        } else {
+          btn.classList.add("wrong");
+          fb.className = "feedback bad";
+          fb.innerHTML = "<b>Quase! A resposta certa é: " + correctText + ".</b> ";
+        }
+        fb.appendChild(document.createTextNode(item.explain));
+        fb.hidden = false;
+        $("quizNextBtn").textContent = quizIdx === QUIZ_TOTAL - 1 ? "Ver meu resultado →" : "Próxima pergunta →";
+        $("quizNextWrap").hidden = false;
+        quizStats();
+      }
+      function nextQuestion(){
+        if (quizIdx < QUIZ_TOTAL - 1){
+          quizIdx++;
+          showQuestion();
+          return;
+        }
+        quizPlaying = false;
+        $("quizStartWrap").hidden = false;
+        if (quizScore >= QUIZ_GOAL){
+          win("Você acertou " + quizScore + " de " + QUIZ_TOTAL + " perguntas. Mandou bem!");
+        } else {
+          lose("Faltou pouco!",
+            "Você acertou " + quizScore + " de " + QUIZ_TOTAL + " perguntas — precisa de pelo menos " + QUIZ_GOAL +
+            " para ganhar o cupom da " + current.name + ". As perguntas são embaralhadas a cada tentativa, tente de novo!");
+        }
+        quizStats();
+      }
+
+      /* ================================================================
+         Rodrigo — Pegue os Saudáveis (grade 3x3, 30s, meta 12)
+         ================================================================ */
+      var HEALTHY = [
+        { id:"fruta", name:"Maçã", color:"#e0492f", good:true },
+        { id:"agua", name:"Água", color:"#1479c9", good:true },
+        { id:"verdura", name:"Verdura", color:"#0b9b6e", good:true },
+        { id:"cenoura", name:"Cenoura", color:"#f97316", good:true }
+      ];
+      var UNHEALTHY = [
+        { id:"refrigerante", name:"Refrigerante", color:"#7c3aed", good:false },
+        { id:"doce", name:"Doce", color:"#d6336c", good:false },
+        { id:"fritura", name:"Fritura", color:"#b45309", good:false }
+      ];
+      var CATCH_TIME = 30, CATCH_GOAL = 12;
+      var catchPlaying = false, catchScore = 0, catchTimeLeft = CATCH_TIME;
+      var catchTimer = null, catchSpawnId = null;
+      var catchActive = {}; /* índice da célula -> { item, timeoutId } */
+      var catchCells = [];
+
+      function buildCatchBoard(){
+        var board = $("catchBoard");
+        board.innerHTML = "";
+        catchCells = [];
+        for (var i = 0; i < 9; i++){
+          (function(idx){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "cell";
+            b.setAttribute("aria-label", "Espaço vazio");
+            b.addEventListener("click", function(){ tapCell(idx); });
+            board.appendChild(b);
+            catchCells.push(b);
+          })(i);
+        }
+      }
+      function catchStats(pop){
+        $("catchTime").textContent = fmt(catchTimeLeft);
+        var scoreEl = $("catchScore");
+        scoreEl.textContent = catchScore;
+        if (pop){
+          scoreEl.classList.remove("pop");
+          void scoreEl.offsetWidth;
+          scoreEl.classList.add("pop");
+        }
+        $("catchFill").style.width = Math.max(0, Math.min(100, catchTimeLeft / CATCH_TIME * 100)) + "%";
+        var low = catchPlaying && catchTimeLeft <= 8;
+        $("catchStatTime").classList.toggle("low", low);
+        $("catchBar").classList.toggle("low", low);
+      }
+      function catchTip(html, kind){
+        $("catchTipText").innerHTML = html;
+        var tip = $("catchTip");
+        tip.classList.toggle("good", kind === "good");
+        tip.classList.toggle("bad", kind === "bad");
+      }
+      function clearCell(idx){
+        var cell = catchCells[idx];
+        cell.classList.remove("has-item");
+        cell.innerHTML = "";
+        cell.setAttribute("aria-label", "Espaço vazio");
+      }
+      function clearCatchItems(){
+        for (var idx in catchActive){
+          clearTimeout(catchActive[idx].timeoutId);
+          clearCell(Number(idx));
+        }
+        catchActive = {};
+      }
+      function resetCatch(){
+        catchPlaying = false;
+        if (catchTimer){ clearInterval(catchTimer); catchTimer = null; }
+        if (catchSpawnId){ clearTimeout(catchSpawnId); catchSpawnId = null; }
+        clearCatchItems();
+        catchScore = 0; catchTimeLeft = CATCH_TIME; coupon = "";
+        closeModals();
+        setStartLabels("▶ Começar o jogo");
+        catchStats(false);
+        catchTip("Toque em <b>Começar</b>: item saudável vale <b>+1</b>, item não saudável tira <b>1 ponto</b>.", "");
+      }
+      function startCatch(){
+        resetCatch();
+        catchPlaying = true;
+        setStartLabels("↻ Reiniciar");
+        catchTip("Valendo! Pegue os saudáveis e faça <b>" + CATCH_GOAL + " pontos</b> em 30 segundos.", "");
+        catchTimer = setInterval(function(){
+          catchTimeLeft -= 0.1;
+          if (catchTimeLeft <= 0){
+            catchTimeLeft = 0;
+            catchStats(false);
+            endCatch();
+            return;
+          }
+          catchStats(false);
+        }, 100);
+        spawnItem();
+        catchStats(false);
+      }
+      function spawnItem(){
+        if (!catchPlaying) return;
+        var elapsed = CATCH_TIME - catchTimeLeft;
+        var empty = [], badActive = 0, activeCount = 0;
+        for (var i = 0; i < 9; i++){
+          if (catchActive[i]){
+            activeCount++;
+            if (!catchActive[i].item.good) badActive++;
+          } else {
+            empty.push(i);
+          }
+        }
+        if (empty.length && activeCount < 3){
+          var idx = empty[Math.floor(Math.random() * empty.length)];
+          /* ~65% saudáveis; nunca mais de 2 não saudáveis ao mesmo tempo */
+          var good = badActive >= 2 || Math.random() < 0.65;
+          var pool = good ? HEALTHY : UNHEALTHY;
+          var item = pool[Math.floor(Math.random() * pool.length)];
+          var cell = catchCells[idx];
+          cell.classList.add("has-item");
+          cell.setAttribute("aria-label", item.name);
+          cell.innerHTML =
+            '<span class="item">' +
+              '<span class="icon" style="background:' + item.color + '">' + ICONS[item.id] + "</span>" +
+              '<span class="name">' + item.name + "</span>" +
+            "</span>";
+          var lifetime = Math.max(800, 1150 - elapsed * 12);
+          var timeoutId = setTimeout(function(){
+            delete catchActive[idx];
+            clearCell(idx);
+          }, lifetime);
+          catchActive[idx] = { item:item, timeoutId:timeoutId };
+        }
+        var delay = Math.max(500, 850 - elapsed * 14);
+        catchSpawnId = setTimeout(spawnItem, delay);
+      }
+      function tapCell(idx){
+        if (!catchPlaying){ startCatch(); return; }
+        var entry = catchActive[idx];
+        if (!entry) return;
+        clearTimeout(entry.timeoutId);
+        delete catchActive[idx];
+        var cell = catchCells[idx];
+        var item = entry.item;
+        catchScore += item.good ? 1 : -1;
+        clearCell(idx);
+        cell.classList.add(item.good ? "flash-good" : "flash-bad");
+        var float = document.createElement("span");
+        float.className = "float " + (item.good ? "plus" : "minus");
+        float.textContent = item.good ? "+1" : "−1";
+        cell.appendChild(float);
+        setTimeout(function(){
+          cell.classList.remove("flash-good", "flash-bad");
+          if (float.parentNode) float.parentNode.removeChild(float);
+        }, 700);
+        if (item.good){
+          if (catchScore === CATCH_GOAL){
+            catchTip("<b>Meta batida: " + CATCH_GOAL + " pontos!</b> Continue pegando para aumentar a pontuação.", "good");
+          } else {
+            catchTip("<b>+1 " + item.name + "!</b> Escolha saudável, continue assim.", "good");
+          }
+        } else {
+          catchTip("<b>−1 " + item.name + "…</b> Esse é melhor evitar. Foque nos saudáveis!", "bad");
+        }
+        catchStats(true);
+      }
+      function endCatch(){
+        catchPlaying = false;
+        if (catchTimer){ clearInterval(catchTimer); catchTimer = null; }
+        if (catchSpawnId){ clearTimeout(catchSpawnId); catchSpawnId = null; }
+        clearCatchItems();
+        if (catchScore >= CATCH_GOAL){
+          catchTip("<b>Fim de jogo: " + catchScore + " pontos!</b> Você bateu a meta de " + CATCH_GOAL + ".", "good");
+          win("Você fez " + catchScore + " pontos em 30 segundos (a meta era " + CATCH_GOAL + ").");
+        } else {
+          catchTip("Fim de jogo com <b>" + catchScore + " pontos</b>. A meta é " + CATCH_GOAL + " — tente de novo!", "bad");
+          lose("O tempo acabou!",
+            "Você fez " + catchScore + " de " + CATCH_GOAL + " pontos. Pegue mais itens saudáveis e fuja do refrigerante, do doce e da fritura para ganhar o cupom da " + current.name + ".");
+        }
+        catchStats(false);
+      }
+
+      /* ---------- Ações compartilhadas ---------- */
+      function startCurrentGame(){
+        if (current.game === "quiz") startQuiz();
+        else if (current.game === "catch") startCatch();
+        else startMemory();
+      }
+      $("startBtn").addEventListener("click", startMemory);
+      $("quizStartBtn").addEventListener("click", startQuiz);
+      $("quizNextBtn").addEventListener("click", nextQuestion);
+      $("catchStartBtn").addEventListener("click", startCatch);
+      $("retryBtn").addEventListener("click", startCurrentGame);
+      $("playAgainBtn").addEventListener("click", startCurrentGame);
+      $("closeLoseBtn").addEventListener("click", function(){
+        $("loseOverlay").classList.remove("open");
+      });
+      $("copyBtn").addEventListener("click", function(){
+        function done(){ $("copiedMsg").textContent = "Código copiado: " + coupon; }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(coupon).then(done, function(){ fallbackCopy(); done(); });
+        } else { fallbackCopy(); done(); }
+        function fallbackCopy(){
+          var ta = document.createElement("textarea");
+          ta.value = coupon;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+
+      /* ---------- Farmácia da URL ---------- */
+      function pharmacyFromUrl(){
+        var slug = "";
+        try {
+          slug = "sao-lucas";
+        } catch (e) { slug = ""; }
+        if (slug === "saolucas") slug = "sao-lucas";
+        for (var i = 0; i < PHARMACIES.length; i++){
+          if (PHARMACIES[i].id === slug) return PHARMACIES[i];
+        }
+        return null;
+      }
+
+      var selected = pharmacyFromUrl();
+      if (selected){
+        current = selected;
+        document.body.dataset.theme = current.id;
+        $("heroSymbol").textContent = current.symbol;
+        $("storeName").textContent = current.name;
+        $("storeAddr").textContent = current.addr + " · Luminárias/MG";
+        $("gameBadge").textContent = current.badge;
+        $("gameTitle").textContent = current.title;
+        $("gameLead").textContent = current.lead;
+        $("prizeTag").textContent = current.prizeTag;
+        $("prizeText").textContent = current.prizeText;
+        $("footerStore").textContent = current.name;
+        document.title = current.title + " — " + current.name;
+        $("gameView").hidden = false;
+        if (current.game === "quiz"){
+          $("quizGame").hidden = false;
+          resetQuiz();
+        } else if (current.game === "catch"){
+          $("catchGame").hidden = false;
+          buildCatchBoard();
+          resetCatch();
+        } else {
+          $("memoryGame").hidden = false;
+          resetMemory();
+        }
+      } else {
+        $("hubView").hidden = false;
+        document.title = "Um jogo para cada farmácia — RMSPedro Soluções";
+      }
+    </script>
+  </body>
+</html>
